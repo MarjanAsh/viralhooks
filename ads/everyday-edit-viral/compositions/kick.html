@@ -1,0 +1,131 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Noto Color Emoji";
+      src: url("assets/fonts/NotoColorEmoji.ttf") format("truetype");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: var(--font-display, "Montserrat"), "Noto Color Emoji", sans-serif;
+    }
+    #k-whip,
+    #k-shake,
+    #k-cam {
+      position: absolute;
+      inset: 0;
+    }
+    #k-cam img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+    }
+    .cap {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      text-align: center;
+    }
+    .ln {
+      display: inline-block;
+      background: #fff;
+      color: #111;
+      font-weight: 800;
+      font-size: 56px;
+      line-height: 1.16;
+      padding: 10px 28px 14px;
+      border-radius: 18px;
+      margin: 7px 0;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+    }
+    .w {
+      display: inline-block;
+    }
+    #k-stamp {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      top: 1010px;
+      text-align: center;
+    }
+    #k-stamp span {
+      display: inline-block;
+      font-weight: 900;
+      font-size: 138px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #ffe14d;
+      -webkit-text-stroke: 14px #111;
+      paint-order: stroke fill;
+      text-shadow: 0 16px 0 rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+    }
+    #k-flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="kick" data-width="1080" data-height="1920">
+    <div id="k-whip">
+      <div id="k-shake">
+        <div id="k-cam">
+          <img id="k-img" src="assets/hooks/kick.jpg" alt="" />
+        </div>
+        <div class="cap" style="top: 300px">
+          <div class="ln" id="k-l1"><span class="w">phir</span> <span class="w">bhi</span> <span class="w">chupke</span> <span class="w">se</span></div>
+          <br />
+          <div class="ln" id="k-l2">
+            <span class="w">meri</span> <span class="w">almari</span> <span class="w">kholti</span>
+            <span class="w">hai</span> <span class="w">👀</span>
+          </div>
+        </div>
+        <div id="k-stamp" data-layout-allow-overflow><span id="k-stamp-t">ROUND 2 🥷</span></div>
+      </div>
+    </div>
+    <div id="k-flash"></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const HIT = 1.05;
+
+      // Whip in from the right, landing blurred and sharpening.
+      tl.fromTo("#k-whip", { x: 170, scale: 1.4, filter: "blur(20px)" }, { x: 0, scale: 1, filter: "blur(0px)", duration: 0.24, ease: "power3.out" }, 0);
+
+      // Camera creeps toward the kicking foot, then punches in on the hit.
+      tl.fromTo("#k-cam", { scale: 1.04, transformOrigin: "40% 68%" }, { scale: 1.12, duration: HIT, ease: "power2.in" }, 0);
+      tl.to("#k-cam", { scale: 1.36, duration: 0.1, ease: "power4.out" }, HIT);
+      tl.to("#k-cam", { scale: 1.27, duration: 1.0, ease: "power2.out" }, HIT + 0.1);
+
+      // Caption word by word.
+      tl.fromTo("#k-l1", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.12);
+      tl.fromTo("#k-l1 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.07 }, 0.12);
+      tl.fromTo("#k-l2", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.42);
+      tl.fromTo("#k-l2 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.07 }, 0.42);
+
+      // Hit: flash, shake, stamp.
+      tl.fromTo("#k-flash", { opacity: 0.85 }, { opacity: 0, duration: 0.16, ease: "power2.out", immediateRender: false }, HIT);
+      const amp = 30;
+      const seq = [[0.9, -0.7], [-0.8, 0.5], [0.55, -0.4], [-0.4, 0.25], [0.22, -0.12], [-0.08, 0.05], [0, 0]];
+      seq.forEach(([x, y], k) => tl.to("#k-shake", { x: x * amp, y: y * amp, duration: 0.045, ease: "none" }, HIT + k * 0.045));
+      tl.fromTo(
+        "#k-stamp-t",
+        { opacity: 0, scale: 2.4, rotation: 18 },
+        { opacity: 1, scale: 1, rotation: 6, duration: 0.16, ease: "power4.out" },
+        HIT + 0.02,
+      );
+
+      // Dip to white into the montage.
+      tl.to("#k-flash", { opacity: 1, duration: 0.14, ease: "power2.in" }, 2.26);
+
+      window.__timelines["kick"] = tl;
+    })();
+  </script>
+</template>
