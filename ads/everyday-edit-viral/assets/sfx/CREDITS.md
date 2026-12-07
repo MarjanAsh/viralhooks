@@ -33,3 +33,7 @@ All files are distributed under the [Pixabay Content License](https://pixabay.co
 - Redistribution as part of derivative works (such as videos rendered with HyperFrames)
 
 without any attribution requirement.
+
+## Hook clips (assets/hooks)
+- punch.mp4: "Schoolgirl Throws Punches Toward Camera", Viral Hooks library, downloaded from video-hooks.socialbu.com/hooks/129 (free hook download). Audio removed.
+- kick.mp4: "Woman Kicks Bottle Off Punching Bag", downloaded from video-hooks.socialbu.com/hooks/137 (free hook download). Re-edited into a real-speed pass plus a 0.4x replay. Audio removed.

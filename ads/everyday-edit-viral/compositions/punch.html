@@ -17,7 +17,7 @@
       position: absolute;
       inset: 0;
     }
-    #p-cam img {
+    #p-vid {
       position: absolute;
       left: 0;
       top: 0;
@@ -29,6 +29,16 @@
       position: absolute;
       left: 0;
       width: 1080px;
+      text-align: center;
+    }
+    .slot {
+      position: relative;
+    }
+    .slot-abs {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
       text-align: center;
     }
     .ln {
@@ -46,23 +56,31 @@
     .w {
       display: inline-block;
     }
-    #p-stamp {
+    .stamp {
       position: absolute;
       left: 0;
       width: 1080px;
-      top: 960px;
       text-align: center;
     }
-    #p-stamp span {
+    .stamp span {
       display: inline-block;
       font-weight: 900;
-      font-size: 230px;
       line-height: 1;
       letter-spacing: -0.02em;
       color: var(--color-accent, #ff2d55);
       -webkit-text-stroke: 14px #fff;
       paint-order: stroke fill;
       text-shadow: 0 16px 0 rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+    }
+    #p-stamp-t {
+      font-size: 230px;
+    }
+    #p-stamp2-a {
+      font-size: 150px;
+    }
+    #p-stamp2-b {
+      font-size: 190px;
     }
     #p-flash {
       position: absolute;
@@ -75,18 +93,29 @@
     <div id="p-whip">
       <div id="p-shake">
         <div id="p-cam">
-          <img id="p-img" src="assets/hooks/punch.jpg" alt="" />
+          <video id="p-vid" class="clip" src="assets/hooks/punch.mp4" data-start="0" data-duration="7" data-track-index="0" muted playsinline></video>
         </div>
-        <div class="cap" style="top: 300px">
+        <!-- Captions sit low so the girl's face (top of frame) stays clear. -->
+        <div class="cap" style="top: 1030px">
           <div class="ln" id="p-l1">POV: behen kehti hai</div>
-          <br />
-          <div class="ln" id="p-l2">
-            <span class="w">“bas</span> <span class="w">aaj</span> <span class="w">ke</span>
-            <span class="w">liye</span> <span class="w">de</span> <span class="w">do</span>
-            <span class="w">na”</span> <span class="w">🥺</span>
+          <div class="slot">
+            <div class="ln" id="p-l2">
+              <span class="w">“bas</span> <span class="w">aaj</span> <span class="w">ke</span>
+              <span class="w">liye</span> <span class="w">de</span> <span class="w">do</span>
+              <span class="w">na”</span> <span class="w">🥺</span>
+            </div>
+            <div class="slot-abs">
+              <div class="ln" id="p-l3">
+                <span class="w">“acha</span> <span class="w">sirf</span> <span class="w">ek</span>
+                <span class="w">dafa?”</span> <span class="w">🥹</span>
+              </div>
+            </div>
           </div>
         </div>
-        <div id="p-stamp" data-layout-allow-overflow><span id="p-stamp-t">NAHI!</span></div>
+        <div class="stamp" id="p-stamp" style="top: 700px" data-layout-allow-overflow><span id="p-stamp-t">NAHI!</span></div>
+        <div class="stamp" id="p-stamp2" style="top: 560px" data-layout-allow-overflow data-layout-allow-overlap>
+          <span id="p-stamp2-a">BILKUL</span><br /><span id="p-stamp2-b">NAHI! 😤</span>
+        </div>
       </div>
     </div>
     <div id="p-flash"></div>
@@ -94,39 +123,45 @@
   <script>
     (function () {
       const tl = gsap.timeline({ paused: true });
-      const HIT = 1.6;
+      // Fist-to-lens moments in the clip (seconds into the scene).
+      const HIT1 = 1.65; // big blur hit -> "NAHI!"
+      const SWAP = 2.95; // sister asks again
+      const HIT2 = 5.05; // -> "BILKUL NAHI!"
+      const SMALL = [0.65, 2.9, 3.95, 6.35];
 
-      // Anticipation: the camera creeps toward the fist, accelerating into the hit.
-      tl.fromTo("#p-cam", { scale: 1.04, transformOrigin: "50% 62%" }, { scale: 1.13, duration: HIT, ease: "power2.in" }, 0);
-      // The hit: a hard punch-in, then a slow settle.
-      tl.to("#p-cam", { scale: 1.4, duration: 0.1, ease: "power4.out" }, HIT);
-      tl.to("#p-cam", { scale: 1.3, duration: 1.0, ease: "power2.out" }, HIT + 0.1);
+      tl.set("#p-cam", { transformOrigin: "50% 40%" }, 0);
 
-      // Caption: line one is there from frame 0 (the thumbnail), line two arrives word by word.
+      // Caption: line one from frame 0 (the thumbnail), line two word by word.
       tl.fromTo("#p-l2", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.3);
-      tl.fromTo(
-        "#p-l2 .w",
-        { opacity: 0, filter: "blur(6px)" },
-        { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.07 },
-        0.3,
-      );
+      tl.fromTo("#p-l2 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.07 }, 0.3);
+      tl.set("#p-l3, #p-stamp2-a, #p-stamp2-b", { opacity: 0 }, 0);
 
-      // Flash + shake on the hit.
-      tl.fromTo("#p-flash", { opacity: 0.85 }, { opacity: 0, duration: 0.16, ease: "power2.out", immediateRender: false }, HIT);
-      const amp = 34;
+      // Small hits: a light flash on each fist that reaches the lens.
+      SMALL.forEach((t) => tl.fromTo("#p-flash", { opacity: 0.35 }, { opacity: 0, duration: 0.12, ease: "power2.out", immediateRender: false }, t));
+
+      // Big hits: flash, punch-in, shake, stamp.
       const seq = [[-1, 0.6], [0.85, -0.5], [-0.6, 0.4], [0.45, -0.3], [-0.25, 0.15], [0.1, -0.06], [0, 0]];
-      seq.forEach(([x, y], k) => tl.to("#p-shake", { x: x * amp, y: y * amp, duration: 0.045, ease: "none" }, HIT + k * 0.045));
+      [HIT1, HIT2].forEach((t) => {
+        tl.fromTo("#p-flash", { opacity: 0.85 }, { opacity: 0, duration: 0.16, ease: "power2.out", immediateRender: false }, t);
+        tl.to("#p-cam", { scale: 1.14, duration: 0.08, ease: "power4.out" }, t);
+        tl.to("#p-cam", { scale: 1.03, duration: 0.6, ease: "power2.out" }, t + 0.08);
+        seq.forEach(([x, y], k) => tl.to("#p-shake", { x: x * 30, y: y * 30, duration: 0.045, ease: "none" }, t + k * 0.045));
+      });
 
-      // Stamp slams in on the hit.
-      tl.fromTo(
-        "#p-stamp-t",
-        { opacity: 0, scale: 2.6, rotation: -20 },
-        { opacity: 1, scale: 1, rotation: -8, duration: 0.16, ease: "power4.out" },
-        HIT + 0.02,
-      );
+      tl.fromTo("#p-stamp-t", { opacity: 0, scale: 2.6, rotation: -20 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.16, ease: "power4.out" }, HIT1 + 0.02);
+      tl.to("#p-stamp-t", { opacity: 0, scale: 0.7, duration: 0.14, ease: "power2.in" }, SWAP - 0.2);
 
-      // Whip out to the next hook (cut lands on the fastest frame at 2.40).
-      tl.to("#p-whip", { x: -170, scale: 1.4, filter: "blur(20px)", duration: 0.2, ease: "power3.in" }, 2.7);
+      // The sister asks again.
+      tl.to("#p-l2", { opacity: 0, duration: 0.1, ease: "power2.in" }, SWAP - 0.1);
+      tl.fromTo("#p-l3", { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, SWAP);
+      tl.fromTo("#p-l3 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.08 }, SWAP);
+
+      // Second, bigger stamp.
+      tl.fromTo("#p-stamp2-a", { opacity: 0, scale: 2.4, rotation: 16 }, { opacity: 1, scale: 1, rotation: 5, duration: 0.15, ease: "power4.out", immediateRender: false }, HIT2 + 0.02);
+      tl.fromTo("#p-stamp2-b", { opacity: 0, scale: 2.6, rotation: 16 }, { opacity: 1, scale: 1, rotation: 5, duration: 0.16, ease: "power4.out", immediateRender: false }, HIT2 + 0.08);
+
+      // Whip out to the next hook.
+      tl.to("#p-whip", { x: -170, scale: 1.4, filter: "blur(20px)", duration: 0.2, ease: "power3.in" }, 6.8);
 
       window.__timelines["punch"] = tl;
     })();
