@@ -1,0 +1,103 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Noto Color Emoji";
+      src: url("assets/fonts/NotoColorEmoji.ttf") format("truetype");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: var(--font-display, "Montserrat"), "Noto Color Emoji", sans-serif;
+    }
+    #y-whip {
+      position: absolute;
+      inset: 0;
+    }
+    .shot {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0;
+    }
+    .shot img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      object-position: 50% 30%;
+    }
+    .cap {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      text-align: center;
+    }
+    .ln {
+      display: inline-block;
+      background: #fff;
+      color: #111;
+      font-weight: 800;
+      font-size: 66px;
+      line-height: 1.14;
+      padding: 10px 30px 14px;
+      border-radius: 20px;
+      margin: 7px 0;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2);
+    }
+    .w {
+      display: inline-block;
+    }
+    #y-flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+    }
+  </style>
+  <div id="root" data-composition-id="why" data-width="1080" data-height="1920">
+    <div id="y-whip">
+      <div class="shot" id="y-s1"><img src="assets/products/p3.jpg" alt="" /></div>
+      <div class="shot" id="y-s2"><img src="assets/products/p5.jpg" alt="" /></div>
+      <div class="shot" id="y-s3"><img src="assets/products/p2.jpg" alt="" /></div>
+      <div class="shot" id="y-s4"><img src="assets/products/p6.jpg" alt="" /></div>
+      <div class="shot" id="y-s5"><img src="assets/products/p1.jpg" alt="" /></div>
+      <div class="shot" id="y-s6"><img src="assets/products/p7.jpg" alt="" /></div>
+      <div class="shot" id="y-s7"><img src="assets/products/p4.jpg" alt="" /></div>
+      <div class="cap" style="top: 300px">
+        <div class="ln" id="y-l1"><span class="w">kyunke</span> <span class="w">yeh</span> <span class="w">suits</span></div>
+        <br />
+        <div class="ln" id="y-l2"><span class="w">share</span> <span class="w">nahi</span> <span class="w">hote</span> <span class="w">💅</span></div>
+      </div>
+    </div>
+    <div id="y-flash"></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // Out of the white dip.
+      tl.fromTo("#y-flash", { opacity: 1 }, { opacity: 0, duration: 0.18, ease: "power2.out" }, 0);
+
+      // Hard-cut montage, one look every 0.19 s; each lands slightly large and settles.
+      for (let i = 1; i <= 7; i++) {
+        const t = (i - 1) * 0.19;
+        tl.set(`#y-s${i}`, { opacity: 1 }, t);
+        tl.fromTo(`#y-s${i} img`, { scale: 1.1 }, { scale: 1, duration: i === 7 ? 0.6 : 0.22, ease: "power3.out" }, t);
+      }
+
+      // Punchline, word by word.
+      tl.fromTo("#y-l1", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.1);
+      tl.fromTo("#y-l1 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.07, ease: "power2.out" }, 0.1);
+      tl.fromTo("#y-l2", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.36);
+      tl.fromTo("#y-l2 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.07, ease: "power2.out" }, 0.36);
+
+      // Whip out into the deck.
+      tl.to("#y-whip", { x: -170, scale: 1.4, filter: "blur(20px)", duration: 0.2, ease: "power3.in" }, 1.7);
+
+      window.__timelines["why"] = tl;
+    })();
+  </script>
+</template>

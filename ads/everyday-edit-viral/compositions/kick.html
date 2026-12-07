@@ -1,0 +1,157 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Noto Color Emoji";
+      src: url("assets/fonts/NotoColorEmoji.ttf") format("truetype");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: var(--font-display, "Montserrat"), "Noto Color Emoji", sans-serif;
+    }
+    #k-whip,
+    #k-shake,
+    #k-cam {
+      position: absolute;
+      inset: 0;
+    }
+    #k-vid {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+    }
+    .cap {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      text-align: center;
+    }
+    .ln {
+      display: inline-block;
+      background: #fff;
+      color: #111;
+      font-weight: 800;
+      font-size: 56px;
+      line-height: 1.16;
+      padding: 10px 28px 14px;
+      border-radius: 18px;
+      margin: 7px 0;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+    }
+    .w {
+      display: inline-block;
+    }
+    #k-slomo {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      top: 820px;
+      text-align: center;
+    }
+    #k-slomo span {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 36px;
+      line-height: 1;
+      letter-spacing: 0.18em;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 12px 22px;
+      border-radius: 999px;
+    }
+    #k-stamp {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      top: 780px;
+      text-align: center;
+    }
+    #k-stamp span {
+      display: inline-block;
+      font-weight: 900;
+      font-size: 138px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #ffe14d;
+      -webkit-text-stroke: 14px #111;
+      paint-order: stroke fill;
+      text-shadow: 0 16px 0 rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+    }
+    #k-flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="kick" data-width="1080" data-height="1920">
+    <div id="k-whip">
+      <div id="k-shake">
+        <div id="k-cam">
+          <!-- kick.mp4 = the hook at real speed (0-1.17 s), then a 0.4x replay of the kick (1.17-3.08 s), then a held last frame. -->
+          <video id="k-vid" class="clip" src="assets/hooks/kick.mp4" data-start="0" data-duration="3.7" data-track-index="0" muted playsinline></video>
+        </div>
+        <div class="cap" style="top: 1030px">
+          <div class="ln" id="k-l1"><span class="w">phir</span> <span class="w">bhi</span> <span class="w">chupke</span> <span class="w">se</span></div>
+          <br />
+          <div class="ln" id="k-l2">
+            <span class="w">meri</span> <span class="w">almari</span> <span class="w">kholti</span>
+            <span class="w">hai</span> <span class="w">👀</span>
+          </div>
+        </div>
+        <div id="k-slomo"><span id="k-slomo-t">⏪ REPLAY</span></div>
+        <div id="k-stamp" data-layout-allow-overflow><span id="k-stamp-t">ROUND 2 🥷</span></div>
+      </div>
+    </div>
+    <div id="k-flash"></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const HIT_REAL = 1.0; // foot meets the bottle at real speed
+      const REPLAY = 1.167; // slow-motion replay starts
+      const HIT = 2.667; // the same hit in the replay
+
+      // Whip in from the right, landing blurred and sharpening.
+      tl.fromTo("#k-whip", { x: 170, scale: 1.4, filter: "blur(20px)" }, { x: 0, scale: 1, filter: "blur(0px)", duration: 0.24, ease: "power3.out" }, 0);
+
+      // Camera: framed toward the bag and the kick, creeping in; the replay pushes closer.
+      tl.fromTo("#k-cam", { scale: 1.14, transformOrigin: "28% 17%" }, { scale: 1.2, duration: REPLAY, ease: "none" }, 0);
+      tl.set("#k-cam", { scale: 1.28 }, REPLAY);
+      tl.to("#k-cam", { scale: 1.42, duration: HIT - REPLAY, ease: "power1.in" }, REPLAY);
+      tl.to("#k-cam", { scale: 1.54, duration: 0.08, ease: "power4.out" }, HIT);
+      tl.to("#k-cam", { scale: 1.46, duration: 0.9, ease: "power2.out" }, HIT + 0.08);
+
+      // Caption word by word.
+      tl.fromTo("#k-l1", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.12);
+      tl.fromTo("#k-l1 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.07 }, 0.12);
+      tl.fromTo("#k-l2", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.42);
+      tl.fromTo("#k-l2 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.07 }, 0.42);
+
+      // Real-speed hit: a light flash.
+      tl.fromTo("#k-flash", { opacity: 0.4 }, { opacity: 0, duration: 0.12, ease: "power2.out", immediateRender: false }, HIT_REAL);
+
+      // Replay cue.
+      tl.fromTo("#k-flash", { opacity: 0.7 }, { opacity: 0, duration: 0.14, ease: "power2.out", immediateRender: false }, REPLAY);
+      tl.fromTo("#k-slomo-t", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.14, ease: "back.out(2)" }, REPLAY);
+      tl.to("#k-slomo-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, HIT - 0.05);
+
+      // Replay hit: flash, shake, stamp.
+      tl.fromTo("#k-flash", { opacity: 0.85 }, { opacity: 0, duration: 0.16, ease: "power2.out", immediateRender: false }, HIT);
+      const seq = [[0.9, -0.7], [-0.8, 0.5], [0.55, -0.4], [-0.4, 0.25], [0.22, -0.12], [-0.08, 0.05], [0, 0]];
+      seq.forEach(([x, y], k) => tl.to("#k-shake", { x: x * 30, y: y * 30, duration: 0.045, ease: "none" }, HIT + k * 0.045));
+      tl.fromTo("#k-stamp-t", { opacity: 0, scale: 2.4, rotation: 18 }, { opacity: 1, scale: 1, rotation: 6, duration: 0.16, ease: "power4.out" }, HIT + 0.02);
+
+      // Dip to white into the montage.
+      tl.to("#k-flash", { opacity: 1, duration: 0.14, ease: "power2.in" }, 3.56);
+
+      window.__timelines["kick"] = tl;
+    })();
+  </script>
+</template>
